@@ -2,25 +2,26 @@ name: Scheduled Task
 
 on:
   schedule:
-    # Runs every 12 hours (at 08:00 and 20:00 UTC)
+    # Runs every 12 hours (at 10:15 and 22:15 UTC)
     - cron: "15 10,22 * * *"
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
 jobs:
   run-task:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
@@ -33,7 +34,7 @@ jobs:
 
       - name: Upload screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: automation-screenshots-${{ github.run_number }}
           path: screenshots/
