@@ -9,13 +9,8 @@ async function fillForm() {
   });
 
   // Swiss plates: the canton goes in the Kanton dropdown and only the digits in
-  // Kennzeichen. Foreign plates use the "Ausland" option with the full plate.
-  const plates = [
-    { kanton: "ZH", number: "957229" },
-    { kanton: "Ausland", number: "GBZ-35-Z" },
-    { kanton: "Ausland", number: "HGB-09-P" },
-    { kanton: "Ausland", number: "9KXJ82" },
-  ];
+  // Kennzeichen.
+  const plates = [{ kanton: "ZH", number: "957229" }];
 
   for (const { kanton, number: plate } of plates) {
     const context = await browser.newContext({
@@ -59,7 +54,7 @@ async function fillForm() {
       if (mudSelects.length > 0) {
         await mudSelects[0].click();
         await page.waitForTimeout(500);
-        // Wait for dropdown menu to appear and click Ausland option
+        // Wait for dropdown menu to appear and click the canton option
         await page
           .locator(".mud-list-item", {
             hasText: new RegExp(`^\\s*${kanton}\\s*$`),
