@@ -8,9 +8,16 @@ async function fillForm() {
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
 
-  const plates = ["GBZ-35-Z", "HGB-09-P", "9KXJ82"];
+  // Swiss plates: the canton goes in the Kanton dropdown and only the digits in
+  // Kennzeichen. Foreign plates use the "Ausland" option with the full plate.
+  const plates = [
+    { kanton: "ZH", number: "957229" },
+    { kanton: "Ausland", number: "GBZ-35-Z" },
+    { kanton: "Ausland", number: "HGB-09-P" },
+    { kanton: "Ausland", number: "9KXJ82" },
+  ];
 
-  for (const plate of plates) {
+  for (const { kanton, number: plate } of plates) {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
     });
@@ -48,14 +55,18 @@ async function fillForm() {
       console.log(`Found ${mudTextInputs.length} text inputs`);
       console.log(`Found checkbox: ${mudCheckbox ? "yes" : "no"}`);
 
-      // Select Ausland from Kanton dropdown (first MudSelect) - Dutch plates are foreign
-      console.log("Selecting Kanton: Ausland...");
+      console.log(`Selecting Kanton: ${kanton}...`);
       if (mudSelects.length > 0) {
         await mudSelects[0].click();
         await page.waitForTimeout(500);
         // Wait for dropdown menu to appear and click Ausland option
-        await page.click("text=Ausland", { timeout: 5000 });
-        console.log("Selected Ausland");
+        await page
+          .locator(".mud-list-item", {
+            hasText: new RegExp(`^\\s*${kanton}\\s*$`),
+          })
+          .first()
+          .click({ timeout: 5000 });
+        console.log(`Selected ${kanton}`);
       }
       await page.screenshot({
         path: "screenshots/02-kanton-selected.png",
